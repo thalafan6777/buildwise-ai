@@ -37,6 +37,35 @@ table{width:100%;border-collapse:collapse;min-width:620px}th{background:#1b2a40;
 @media(max-width:760px){body{display:block}.sidebar{width:100%;height:auto;position:fixed;inset:0 0 auto;padding:9px 10px;flex-direction:row;align-items:center;gap:10px;border-right:0;border-bottom:1px solid var(--line)}.logo{font-size:0;margin:0 4px}.logo:before{content:"BW";font-size:16px;color:var(--accent);font-weight:900}.sidebar:after{display:none}.menu{flex:1;min-width:0;display:flex;flex-direction:row;overflow-x:auto;gap:4px}.menu button{width:auto;flex:0 0 auto;padding:10px 11px;justify-content:center}.menu button span.label{display:none}.menu button span:first-child{font-size:18px}.logout{width:auto;flex:0 0 auto;padding:10px 12px;font-size:12px}.main{margin:64px 0 0;width:100%;padding:17px 14px 35px}.header{padding:17px;border-radius:14px}.header h1{font-size:19px}.dashboard-intro{margin-top:23px}.dashboard-intro h2{font-size:22px}.cards{gap:10px;margin-top:17px}.card{padding:16px;border-radius:13px}.value{font-size:26px}.section{padding:17px;margin-top:15px;border-radius:14px}.form{flex-direction:column;align-items:stretch}.form input,.form select,.form .btn{width:100%;flex:1 1 auto}.section h2{font-size:18px}}
 @media(max-width:420px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card h3{font-size:10px}.value{font-size:23px}.regDate{font-size:10px}}
 
+/* PERSISTENT PHONE LAYOUT: can be enabled even on desktop screens */
+body.phone-mode{display:block}
+body.phone-mode .sidebar{width:100%;height:auto;position:fixed;inset:0 0 auto;padding:9px 10px;flex-direction:row;align-items:center;gap:10px;border-right:0;border-bottom:1px solid var(--line)}
+body.phone-mode .logo{font-size:0;margin:0 4px}
+body.phone-mode .logo:before{content:"BW";font-size:16px;color:var(--accent);font-weight:900}
+body.phone-mode .sidebar:after{display:none}
+body.phone-mode .menu{flex:1;min-width:0;display:flex;flex-direction:row;overflow-x:auto;gap:4px}
+body.phone-mode .menu button{width:auto;flex:0 0 auto;padding:10px 11px;justify-content:center}
+body.phone-mode .menu button span.label{display:none}
+body.phone-mode .menu button span:first-child{font-size:18px}
+body.phone-mode .logout{width:auto;flex:0 0 auto;padding:10px 12px;font-size:12px}
+body.phone-mode .main{margin:64px 0 0;width:100%;padding:17px 14px 35px}
+body.phone-mode .header{padding:17px;border-radius:14px}
+body.phone-mode .header h1{font-size:19px}
+body.phone-mode .dashboard-intro{margin-top:23px}
+body.phone-mode .dashboard-intro h2{font-size:22px}
+body.phone-mode .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:17px}
+body.phone-mode .card{padding:16px;border-radius:13px}
+body.phone-mode .value{font-size:26px}
+body.phone-mode .section{padding:17px;margin-top:15px;border-radius:14px}
+body.phone-mode .form{flex-direction:column;align-items:stretch}
+body.phone-mode .form input,body.phone-mode .form select,body.phone-mode .form .btn{width:100%;flex:1 1 auto}
+body.phone-mode .section h2{font-size:18px}
+body.phone-mode .header>div:last-child{gap:7px!important}
+body.phone-mode .regDate{font-size:10px;padding:8px}
+body.phone-mode .theme-toggle{padding:9px 10px;font-size:11px}
+@media(max-width:420px){body.phone-mode .cards{grid-template-columns:repeat(2,minmax(0,1fr))}body.phone-mode .card h3{font-size:10px}body.phone-mode .value{font-size:23px}}
+
+
 /* LIGHT MODE */
 body[data-theme="light"]{background:#f3f6fb;color:#172033}
 body[data-theme="light"] .sidebar{background:rgba(255,255,255,.96);border-color:#dce3ed}
@@ -144,6 +173,7 @@ body[data-theme="light"] .theme-toggle{background:#edf3fa;color:#26364b;border-c
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <div class="regDate">Registered: <span id="date">-</span></div>
+            <button class="theme-toggle" id="phoneModeToggle" onclick="togglePhoneMode()" type="button">🖥️ Desktop mode</button>
             <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" type="button">☀️ Light mode</button>
         </div>
     </div>
@@ -401,6 +431,24 @@ let editProjectIndex  = -1;
 let editWorkerIndex    = -1;
 let editMaterialIndex  = -1;
 let editTaskIndex      = -1;
+
+// ==========================================
+// PHONE / DESKTOP LAYOUT MODE
+// Phone mode is the default and the choice persists on this device.
+// ==========================================
+function applyPhoneMode(mode){
+    const enabled = mode !== "desktop";
+    document.body.classList.toggle("phone-mode", enabled);
+    document.body.classList.toggle("desktop-mode", !enabled);
+    const btn = document.getElementById("phoneModeToggle");
+    if(btn) btn.textContent = enabled ? "🖥️ Desktop mode" : "📱 Phone mode";
+}
+function togglePhoneMode(){
+    const isPhone = document.body.classList.contains("phone-mode");
+    const next = isPhone ? "desktop" : "phone";
+    localStorage.setItem("buildwise-layout-mode", next);
+    applyPhoneMode(next);
+}
 
 // ==========================================
 // THEME
@@ -893,7 +941,7 @@ async function refreshStorageFiles(){
     status.textContent="Connecting to secure cloud storage…";
     try{const r=await fetch(`/api/files/${encodeURIComponent(COMPANY_ID)}`,{credentials:"same-origin"});if(!r.ok)throw new Error(`Server returned ${r.status}`);const files=await r.json();
         status.textContent=`Connected to secure cloud storage · ${files.length} file(s)`;
-        table.innerHTML=files.length?files.map(f=>`<tr><td>${escapeHtml(f.name)}</td><td>${escapeHtml(f.projectName||"—")}</td><td>${(f.size/1024).toFixed(1)} KB</td><td>${escapeHtml(new Date(f.uploadedAt).toLocaleString())}</td><td><button class="action view" type="button" onclick="openStoredFile('${encodeURIComponent(f.id)}')">Open</button></td></tr>`).join(""):'<tr class="empty-row"><td colspan="5">No files stored in this workspace yet.</td></tr>';
+        table.innerHTML=files.length?files.map(f=>`<tr><td>${escapeHtml(f.name)}</td><td>${escapeHtml(f.projectName||"—")}</td><td>${(f.size/1024).toFixed(1)} KB</td><td>${escapeHtml(new Date(f.uploadedAt).toLocaleString())}</td><td><button class="action view" type="button" onclick="openStoredFile('${encodeURIComponent(f.id)}')">Open</button> <button class="action" type="button" onclick="deleteStoredFile('${encodeURIComponent(f.id)}','${encodeURIComponent(f.name)}')">Delete</button></td></tr>`).join(""):'<tr class="empty-row"><td colspan="5">No files stored in this workspace yet.</td></tr>';
     }catch(e){status.textContent="Cloud storage is unavailable. Check your connection and refresh.";table.innerHTML='<tr class="empty-row"><td colspan="5">Cannot reach secure cloud storage.</td></tr>';console.warn(e);}
 }
 async function openStoredFile(fileId){
@@ -908,6 +956,24 @@ async function openStoredFile(fileId){
     }catch(error){
         alert(`Could not open this file: ${error.message}`);
         console.warn("BuildWise file open failed:",error);
+    }
+}
+async function deleteStoredFile(fileId, encodedFileName){
+    const safeId = decodeURIComponent(fileId);
+    const fileName = decodeURIComponent(encodedFileName);
+    if(!confirm(`Permanently delete "${fileName}" from private cloud storage? This cannot be undone.`)) return;
+    const status=document.getElementById("storageStatus");
+    status.textContent=`Deleting ${fileName}…`;
+    try{
+        const response=await fetch(`/api/files/${encodeURIComponent(COMPANY_ID)}/${encodeURIComponent(safeId)}`,{method:"DELETE",credentials:"same-origin"});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok) throw new Error(result.error||`Server returned ${response.status}`);
+        await refreshStorageFiles();
+        status.textContent=`Deleted ${fileName} from private cloud storage.`;
+    }catch(error){
+        status.textContent=`Could not delete ${fileName}.`;
+        alert(`Could not delete this file: ${error.message}`);
+        console.warn("BuildWise file delete failed:",error);
     }
 }
 async function uploadStorageFiles(){
@@ -1103,6 +1169,7 @@ async function logout(){
 // ==========================================
 // INITIAL LOAD
 // ==========================================
+applyPhoneMode(localStorage.getItem("buildwise-layout-mode") || "phone");
 applyTheme(localStorage.getItem("buildwise-theme") || "dark");
 async function initialiseBuildWise(){
     let session, profile;
