@@ -115,15 +115,28 @@ module.exports = async function handler(req, res) {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Cache-Control', 'no-store, max-age=0');
-  const url = new URL(req.url, `https://${req.headers.host || 'localhost'}`);
-  // Vercel rewrites /api/* to this single function and preserves the original
-  // route in __path so the application router can dispatch it.
-  const rewrittenPath = url.searchParams.get('__path');
-  const routePath = rewrittenPath !== null
-    ? '/api/' + rewrittenPath.split('/').filter(Boolean).join('/')
-    : url.pathname;
-  const p = routePath.split('/').filter(Boolean).map(part => { try { return decodeURIComponent(part); } catch { return ''; } });
-  const method = req.method || 'GET';
+ const url = new URL(req.url, `https://${req.headers.host || 'localhost'}`);
+const rewrittenPath = url.searchParams.get('__path');
+
+let routePath = url.pathname;
+
+if (rewrittenPath !== null) {
+  const parts = rewrittenPath.split('/').filter(Boolean);
+
+  routePath = parts[0] === 'api'
+    ? '/' + parts.join('/')
+    : '/api/' + parts.join('/');
+}
+
+const p = routePath.split('/').filter(Boolean).map(part => {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return '';
+  }
+});
+
+const method = (req.method || 'GET').toUpperCase();
 
   try {
     if (method === 'GET' && routePath === '/api/health') return json(res, 200, { ok:true, service:'BuildWise API' });
