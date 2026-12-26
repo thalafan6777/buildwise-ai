@@ -163,12 +163,11 @@ module.exports = async function handler(req, res) {
       const fileId = p[3];
       const record = await ctx.supabase.from('stored_files').select('storage_path,name').eq('id',fileId).eq('company_id',companyID).eq('status','ready').maybeSingle();
       if (record.error || !record.data) return json(res, 404, { error: 'File not found.' });
-      const signed = await ctx.supabase.storage.from(BUCKET).createSignedUrl(record.data.storage_path, 60, { download: true });
+      const signed = await ctx.supabase.storage.from(BUCKET).createSignedUrl(record.data.storage_path, 300);
       if (signed.error || !signed.data?.signedUrl) return json(res, 500, { error: 'Could not open this file.' });
-      res.statusCode = 302;
-      res.setHeader('Location', signed.data.signedUrl);
-      res.setHeader('Cache-Control', 'no-store');
-      return res.end();
+      // Return a short-lived URL as JSON. Browser navigation cannot attach the
+      // user's Bearer token, so the dashboard requests this endpoint via fetch.
+      return json(res, 200, { url: signed.data.signedUrl });
     }
 
     // POST /api/upload/:companyID creates a one-file, short-lived signed upload URL.
