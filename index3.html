@@ -8,19 +8,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <style>
-    .logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 15px 10px;
-}
-
-.logo img {
-    width: 180px;
-    max-width: 100%;
-    height: 65px;
-    object-fit: contain;
-}
 :root{--bg:#080d18;--panel:#101827;--panel2:#141f31;--line:#243248;--text:#edf3fb;--muted:#8fa0b8;--accent:#4da3ff;--accent2:#7c6cff;--green:#38d6a5;--amber:#ffbd59;--red:#ff7185;--radius:18px;}
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,"Segoe UI",Arial,sans-serif}
 html{scroll-behavior:smooth} body{min-height:100vh;background:radial-gradient(ellipse at 75% -10%,#17294a 0,transparent 38%),var(--bg);color:var(--text);display:flex;overflow-x:hidden}
@@ -173,9 +160,8 @@ body[data-theme="light"]{background:#f1f4f7}body[data-theme="light"] .sidebar{ba
 
 <body>
 
-<div class="logo">
-    <img src="buildwise-logo.png" alt="BuildWise AI">
-</div>
+<div class="sidebar">
+    <div class="logo">⌂ Build<span>Wise</span> AI</div>
     <div class="menu">
         <button data-section="dashboard" onclick="show('dashboard')"><span>📊</span><span class="label">Dashboard</span></button>
         <button data-section="projects" onclick="show('projects')"><span>🏗️</span><span class="label">Projects</span></button>
