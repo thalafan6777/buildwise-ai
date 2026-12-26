@@ -142,6 +142,17 @@ body[data-theme="light"] .theme-toggle{background:#edf3fa;color:#26364b;border-c
         animation-duration: 1ms;
     }
 }
+
+/* Refined professional interface: restrained surfaces, clear hierarchy and quiet hover feedback. */
+:root{--bg:#0d1420;--panel:#141e2b;--panel2:#192536;--line:#2a394b;--text:#e8edf3;--muted:#9aa8b8;--accent:#6b9bc8;--accent2:#6b9bc8;--radius:12px}
+body{background:var(--bg)}
+.sidebar{background:#101925;backdrop-filter:none;border-right-color:#263546}
+.logo{letter-spacing:-.45px}.menu{gap:4px}.menu button{border-radius:8px;padding:11px 12px;transition:background .16s ease,color .16s ease,border-color .16s ease}.menu button:hover{background:#1b2939;color:#f3f6fa;transform:none}.menu button.active{background:#1d3045;border-color:#344b63;box-shadow:inset 2px 0 #83a9ce}
+.header{background:#141f2d;border-color:#2b3a4c;border-radius:12px;box-shadow:none}.header h1{font-weight:680;letter-spacing:-.35px}.section,.card{background:#141f2d;border-color:#2b3a4c;border-radius:12px;box-shadow:none}.section{padding:24px}.card{transition:transform .18s ease,border-color .18s ease,background .18s ease}.card:after{display:none}.card:hover{transform:translateY(-2px);border-color:#52677d;background:#192638}.section h2{font-weight:680}.dashboard-intro h2{letter-spacing:-.4px}.btn{background:#315b80;border-color:#426d93;box-shadow:none;border-radius:8px;transition:background .16s ease,border-color .16s ease,transform .16s ease}.btn:hover{filter:none;background:#3b6b94;border-color:#5b85aa;transform:translateY(-1px)}.action{border-radius:7px;transition:background .15s ease,border-color .15s ease,transform .15s ease}.action:hover{transform:translateY(-1px)}.delete{box-shadow:none}.delete:hover{box-shadow:none}.form input,.form select{border-radius:8px}th{background:#1b2939}tr:hover td{background:#1a2838}.modal-box{border-radius:12px;box-shadow:0 18px 55px #0006}
+body[data-theme="light"]{background:#f1f4f7}body[data-theme="light"] .sidebar{background:#fff}body[data-theme="light"] .header,body[data-theme="light"] .section,body[data-theme="light"] .card{background:#fff;border-color:#d9e0e7;box-shadow:0 1px 3px #1e293b08}body[data-theme="light"] .card:hover{background:#fbfcfd;border-color:#aebdcb}body[data-theme="light"] .menu button:hover{background:#f1f5f8}body[data-theme="light"] .menu button.active{background:#eaf1f7;border-color:#cbd8e4;box-shadow:inset 2px 0 #527da4}
+.report-heading{display:flex;justify-content:space-between;align-items:flex-start}.report-heading h2{margin:4px 0 7px}.eyebrow{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);font-weight:700}.report-controls{display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:12px;align-items:end;margin:22px 0 12px}.report-controls label{grid-column:1/-1;font-size:12px;font-weight:650;color:var(--muted);margin-bottom:-7px}.report-controls select{min-width:0;background:#0b1422;color:var(--text);border:1px solid #2c3d55;padding:12px;border-radius:8px}.report-note{font-size:12px!important;color:var(--muted)!important}.report-preview{margin-top:18px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.08);padding:18px}.report-preview-empty,.report-preview-ready{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:13px}.report-preview-ready strong{color:var(--text);font-size:14px}.report-preview-ready small{margin-top:4px;color:var(--muted)}#workerProjects{min-height:84px}.field-hint{flex:1 1 100%;color:var(--muted);font-size:11px;margin-top:-5px}
+@media(max-width:760px){.report-controls{grid-template-columns:1fr}.report-controls label{grid-column:auto}.report-controls .btn{width:100%}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -220,12 +231,13 @@ body[data-theme="light"] .theme-toggle{background:#edf3fa;color:#26364b;border-c
             <input id="workerName" placeholder="Worker Name">
             <input id="workerRole" placeholder="Role">
             <input id="workerPhone" placeholder="Phone">
+            <select id="workerProjects" multiple title="Hold Ctrl (Windows) or Command (Mac) to select multiple projects" aria-label="Projects assigned to worker"></select><small class="field-hint">Select one or more projects. Hold Ctrl to choose multiple.</small>
             <select id="workerStatus"><option>Working</option><option>Leave</option></select>
             <button class="btn" id="workerSaveBtn" onclick="saveWorker()">Add Worker</button>
             <button class="btn cancel" id="workerCancelBtn" style="display:none" onclick="cancelWorkerEdit()">Cancel</button>
         </div>
         <table>
-            <thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>Projects</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody id="workersTable"></tbody>
         </table>
     </div>
@@ -237,12 +249,13 @@ body[data-theme="light"] .theme-toggle{background:#edf3fa;color:#26364b;border-c
             <input id="materialName" placeholder="Material Name">
             <input id="materialQuantity" placeholder="Quantity">
             <input id="materialUnit" placeholder="Unit">
+            <select id="materialProject"></select>
             <select id="materialStatus"><option>Available</option><option>Low Stock</option><option>Ordered</option></select>
             <button class="btn" id="materialSaveBtn" onclick="saveMaterial()">Add Material</button>
             <button class="btn cancel" id="materialCancelBtn" style="display:none" onclick="cancelMaterialEdit()">Cancel</button>
         </div>
         <table>
-            <thead><tr><th>Material</th><th>Quantity</th><th>Unit</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Material</th><th>Quantity</th><th>Unit</th><th>Project</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody id="materialsTable"></tbody>
         </table>
     </div>
@@ -253,6 +266,7 @@ body[data-theme="light"] .theme-toggle{background:#edf3fa;color:#26364b;border-c
         <p>Assign work, set deadlines and monitor progress across your construction projects.</p>
         <div class="form">
             <input id="taskName" placeholder="Task name">
+            <select id="taskProject" onchange="taskWorkerOptions()"></select>
             <select id="taskWorker"><option value="">Assign to worker</option></select>
             <input id="taskDeadline" type="date">
             <select id="taskPriority"><option>Medium</option><option>High</option><option>Low</option></select>
@@ -266,7 +280,7 @@ body[data-theme="light"] .theme-toggle{background:#edf3fa;color:#26364b;border-c
             <div class="card"><h3>Overdue</h3><div class="value gold" id="taskOverdue">0</div></div>
         </div>
         <table>
-            <thead><tr><th>Task</th><th>Assigned To</th><th>Deadline</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Task</th><th>Project</th><th>Assigned To</th><th>Deadline</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody id="tasksTable"></tbody>
         </table>
     </div>
@@ -310,6 +324,7 @@ body[data-theme="light"] .theme-toggle{background:#edf3fa;color:#26364b;border-c
         <p>Enter wages manually, then record one or more payments until the balance is cleared.</p>
         <div class="form" style="margin-top:18px">
             <select id="payWorker"><option value="">Select worker</option></select>
+            <select id="payProject" onchange="workerPaymentOptions()"></select>
             <input id="payPeriod" placeholder="Work period / description (e.g. Week 1)">
             <input id="payableAmount" type="number" min="0.01" step="0.01" placeholder="Total amount payable (₹)">
             <button class="btn" onclick="addPayable()">Add Wage Record</button>
@@ -320,7 +335,7 @@ body[data-theme="light"] .theme-toggle{background:#edf3fa;color:#26364b;border-c
             <div class="card"><h3>Outstanding</h3><div class="value gold" id="totalOutstanding">₹0</div></div>
         </div>
         <h2 style="font-size:16px;margin:22px 0 12px">Wage Records</h2>
-        <table><thead><tr><th>Worker</th><th>Period</th><th>Payable</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="wageRecordsTable"></tbody></table>
+        <table><thead><tr><th>Worker</th><th>Project</th><th>Period</th><th>Payable</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="wageRecordsTable"></tbody></table>
         <div id="recordPaymentPanel" class="section" style="display:none;margin-top:22px;padding:18px">
             <h2 style="font-size:17px">Record a Payment</h2>
             <p id="paymentTargetText"></p>
@@ -338,11 +353,16 @@ body[data-theme="light"] .theme-toggle{background:#edf3fa;color:#26364b;border-c
 
     <!-- REPORTS -->
     <div id="reports" class="section pageSection" style="display:none">
-        <h2>Reports</h2>
-        <p>Export a complete summary of your construction data.</p>
-        <br>
-        <button class="btn" onclick="generateReport()">Download Text Report</button>
-        <button class="btn" onclick="downloadImageReport()">Download Image Report</button>
+        <div class="report-heading">
+            <div><div class="eyebrow">Project documentation</div><h2>Project Report</h2><p>Generate one consolidated report using the latest project records.</p></div>
+        </div>
+        <div class="report-controls">
+            <label for="reportProject">Select project</label>
+            <select id="reportProject"></select>
+            <button class="btn" type="button" onclick="generateReport()">Generate JPG report</button>
+        </div>
+        <p class="report-note">The report includes workers, material stock, open tasks, unresolved problems and worker payments for the selected project. The report is exported as a high-quality JPG image.</p>
+        <div id="reportPreview" class="report-preview"><div class="report-preview-empty">Select a project and generate its report.</div></div>
     </div>
 </div>
 
@@ -353,32 +373,6 @@ body[data-theme="light"] .theme-toggle{background:#edf3fa;color:#26364b;border-c
         <div id="projectDetails"></div>
         <br>
         <button class="btn" onclick="closeDetails()">Close</button>
-    </div>
-</div>
-
-<!-- HIDDEN REPORT CARD -->
-<div id="reportCard" style="display:none;position:absolute;left:-9999px;">
-    <div class="report-page">
-        <div class="report-header">
-            <h1>🏗 BuildWise AI</h1>
-            <p>Construction Management Report</p>
-        </div>
-        <div class="report-company">
-            <h2 id="rCompany">Company Name</h2>
-            <p id="rOwner">Owner</p>
-            <p id="rDate"></p>
-        </div>
-        <div class="report-grid">
-            <div class="report-box"><h3>Projects</h3><span id="rProjects">0</span></div>
-            <div class="report-box"><h3>Workers</h3><span id="rWorkers">0</span></div>
-            <div class="report-box"><h3>Materials</h3><span id="rMaterials">0</span></div>
-            <div class="report-box"><h3>Tasks</h3><span id="rTasks">0</span></div>
-        </div>
-        <div class="report-company"><h3>Worker Payments</h3><p id="rPayments"></p></div>
-        <div class="report-footer">
-            Report ID : <span id="reportID"></span><br>
-            Generated by BuildWise AI
-        </div>
     </div>
 </div>
 
@@ -572,6 +566,7 @@ function saveProject(){
     }
     save();
     displayProjects();
+    refreshProjectSelectors();
     clearProjectForm();
     notifyOwnerByEmail(projectAction, `Project: ${project.name}\nStatus: ${project.status}\nProgress: ${project.progress}%`);
 }
@@ -626,6 +621,7 @@ function deleteProject(i){
         if (editProjectIndex === i) cancelProjectEdit();
         save();
         displayProjects();
+        refreshProjectSelectors();
     }
 }
 function viewProject(i){
@@ -662,8 +658,10 @@ function saveWorker(){
         name,
         role: workerRole.value.trim(),
         phone: workerPhone.value.trim(),
+        projectIds: selectedMultiValues(document.getElementById("workerProjects")),
         status: workerStatus.value
     };
+    if(!worker.projectIds.length){alert("Assign this worker to at least one project.");return;}
     if (editWorkerIndex === -1){
         workers.push(worker);
     } else {
@@ -679,13 +677,14 @@ function saveWorker(){
 function displayWorkers(){
     const table = document.getElementById("workersTable");
     if (workers.length === 0){
-        table.innerHTML = `<tr class="empty-row"><td colspan="5">No workers added yet</td></tr>`;
+        table.innerHTML = `<tr class="empty-row"><td colspan="6">No workers added yet</td></tr>`;
     } else {
         table.innerHTML = workers.map((w,i) => `
             <tr>
                 <td>${escapeHtml(w.name)}</td>
                 <td>${escapeHtml(w.role)}</td>
                 <td>${escapeHtml(w.phone)}</td>
+                <td>${escapeHtml((w.projectIds||[]).map(projectNameFor).join(", ") || "Not assigned")}</td>
                 <td>${badge(w.status)}</td>
                 <td>
                     <button class="action edit" onclick="editWorker(${i})">Edit</button>
@@ -702,6 +701,7 @@ function editWorker(i){
     workerName.value = w.name;
     workerRole.value = w.role;
     workerPhone.value = w.phone;
+    setMultiValues(document.getElementById("workerProjects"),w.projectIds||[]);
     workerStatus.value = w.status;
     editWorkerIndex = i;
     workerSaveBtn.textContent = "Update Worker";
@@ -723,6 +723,7 @@ function deleteWorker(i){
 }
 function clearWorkerForm(){
     document.querySelectorAll("#workers input").forEach(i => i.value = "");
+    setMultiValues(document.getElementById("workerProjects"),[]);
     workerStatus.value = "Working";
 }
 
@@ -740,8 +741,11 @@ function saveMaterial(){
         name,
         quantity: materialQuantity.value.trim(),
         unit: materialUnit.value.trim(),
+        projectId: document.getElementById("materialProject").value,
+        projectName: projectNameFor(document.getElementById("materialProject").value),
         status: materialStatus.value
     };
+    if(!material.projectId){alert("Select the project this material belongs to.");return;}
     if (editMaterialIndex === -1){
         materials.push(material);
     } else {
@@ -757,13 +761,14 @@ function saveMaterial(){
 function displayMaterials(){
     const table = document.getElementById("materialsTable");
     if (materials.length === 0){
-        table.innerHTML = `<tr class="empty-row"><td colspan="5">No materials added yet</td></tr>`;
+        table.innerHTML = `<tr class="empty-row"><td colspan="6">No materials added yet</td></tr>`;
     } else {
         table.innerHTML = materials.map((m,i) => `
             <tr>
                 <td>${escapeHtml(m.name)}</td>
                 <td>${escapeHtml(m.quantity)}</td>
                 <td>${escapeHtml(m.unit)}</td>
+                <td>${escapeHtml(m.projectName||projectNameFor(m.projectId))}</td>
                 <td>${badge(m.status)}</td>
                 <td>
                     <button class="action edit" onclick="editMaterial(${i})">Edit</button>
@@ -779,6 +784,7 @@ function editMaterial(i){
     materialName.value = m.name;
     materialQuantity.value = m.quantity;
     materialUnit.value = m.unit;
+    projectOptions("materialProject",m.projectId||"");
     materialStatus.value = m.status;
     editMaterialIndex = i;
     materialSaveBtn.textContent = "Update Material";
@@ -800,6 +806,7 @@ function deleteMaterial(i){
 }
 function clearMaterialForm(){
     document.querySelectorAll("#materials input").forEach(i => i.value = "");
+    projectOptions("materialProject");
     materialStatus.value = "Available";
 }
 
@@ -808,16 +815,20 @@ function clearMaterialForm(){
 // ==========================================
 function taskWorkerOptions(selected = ""){
     const select = document.getElementById("taskWorker");
-    select.innerHTML = '<option value="">Unassigned</option>' + workers.map(w =>
+    const projectId=document.getElementById("taskProject")?.value||"";
+    const eligible=workers.filter(w=>!projectId||(w.projectIds||[]).includes(projectId));
+    select.innerHTML = '<option value="">Unassigned</option>' + eligible.map(w =>
         `<option value="${escapeHtml(w.name)}" ${w.name === selected ? "selected" : ""}>${escapeHtml(w.name)}</option>`
     ).join("");
 }
 function saveTask(){
     const name = document.getElementById("taskName").value.trim();
     if (!name){ alert("Enter a task name"); return; }
+    const projectId=document.getElementById("taskProject").value;
+    if(!projectId){alert("Select the project this task belongs to.");return;}
     const task = {
         id: editTaskIndex === -1 ? (Date.now() + Math.random()).toString(36) : tasks[editTaskIndex].id,
-        name,
+        name, projectId, projectName:projectNameFor(projectId),
         worker: document.getElementById("taskWorker").value,
         deadline: document.getElementById("taskDeadline").value,
         priority: document.getElementById("taskPriority").value,
@@ -835,12 +846,13 @@ function displayTasks(){
     taskWorkerOptions(document.getElementById("taskWorker")?.value || "");
     const table = document.getElementById("tasksTable");
     if (!tasks.length){
-        table.innerHTML = '<tr class="empty-row"><td colspan="6">No tasks created yet</td></tr>';
+        table.innerHTML = '<tr class="empty-row"><td colspan="7">No tasks created yet</td></tr>';
     } else {
         table.innerHTML = tasks.map((t,i) => {
             const overdue = t.status !== "Completed" && t.deadline && new Date(t.deadline + "T23:59:59") < new Date();
             return `<tr>
                 <td>${escapeHtml(t.name)}${overdue ? '<br><span class="badge" style="background:#7f1d1d;color:#fecaca">Overdue</span>' : ''}</td>
+                <td>${escapeHtml(t.projectName||projectNameFor(t.projectId))}</td>
                 <td>${escapeHtml(t.worker || "Unassigned")}</td>
                 <td>${escapeHtml(t.deadline || "—")}</td>
                 <td>${badge(t.priority)}</td>
@@ -858,6 +870,7 @@ function displayTasks(){
 function editTask(i){
     const t = tasks[i];
     document.getElementById("taskName").value = t.name;
+    projectOptions("taskProject",t.projectId||"");
     taskWorkerOptions(t.worker);
     document.getElementById("taskDeadline").value = t.deadline || "";
     document.getElementById("taskPriority").value = t.priority || "Medium";
@@ -869,6 +882,7 @@ function editTask(i){
 function cancelTaskEdit(){ editTaskIndex = -1; clearTaskForm(); }
 function clearTaskForm(){
     document.getElementById("taskName").value = "";
+    projectOptions("taskProject");
     document.getElementById("taskDeadline").value = "";
     document.getElementById("taskPriority").value = "Medium";
     document.getElementById("taskStatus").value = "Pending";
@@ -887,10 +901,23 @@ function deleteTask(i){
 // ==========================================
 // PROBLEM MANAGEMENT
 // ==========================================
-function projectOptions(selectId, selected="") {
+function projectOptions(selectId, selected="", placeholder="Select project *") {
     const select=document.getElementById(selectId);
     if(!select)return;
-    select.innerHTML='<option value="">Select project *</option>'+projects.map(p=>`<option value="${escapeHtml(p.id || p.name)}" ${(p.id || p.name)===selected?"selected":""}>${escapeHtml(p.name)}</option>`).join("");
+    select.innerHTML=`<option value="">${escapeHtml(placeholder)}</option>`+projects.map(p=>`<option value="${escapeHtml(p.id || p.name)}" ${(p.id || p.name)===selected?"selected":""}>${escapeHtml(p.name)}</option>`).join("");
+}
+function projectNameFor(id){const p=projects.find(x=>(x.id||x.name)===id);return p?.name||"Unassigned";}
+function selectedMultiValues(select){return Array.from(select?.selectedOptions||[]).map(o=>o.value).filter(Boolean);}
+function setMultiValues(select, values=[]){if(!select)return;Array.from(select.options).forEach(o=>o.selected=values.includes(o.value));}
+function refreshProjectSelectors(){
+    projectOptions("problemProject",document.getElementById("problemProject")?.value||"");
+    projectOptions("storageProject",document.getElementById("storageProject")?.value||"");
+    projectOptions("materialProject",document.getElementById("materialProject")?.value||"");
+    projectOptions("taskProject",document.getElementById("taskProject")?.value||"");
+    projectOptions("payProject",document.getElementById("payProject")?.value||"");
+    projectOptions("reportProject",document.getElementById("reportProject")?.value||"");
+    const workerSelect=document.getElementById("workerProjects");
+    if(workerSelect){const selected=selectedMultiValues(workerSelect);workerSelect.innerHTML=projects.map(p=>`<option value="${escapeHtml(p.id||p.name)}">${escapeHtml(p.name)}</option>`).join("");setMultiValues(workerSelect,selected);}
 }
 function updateProblemPriority(){
     const type=document.getElementById("problemType").value;
@@ -1006,7 +1033,9 @@ function money(value){
 }
 function workerPaymentOptions(selected=""){
     const select=document.getElementById("payWorker");
-    select.innerHTML='<option value="">Select worker</option>'+workers.map(w=>`<option value="${escapeHtml(w.name)}" ${w.name===selected?"selected":""}>${escapeHtml(w.name)}</option>`).join("");
+    const projectId=document.getElementById("payProject")?.value||"";
+    const eligible=workers.filter(w=>!projectId||(w.projectIds||[]).includes(projectId));
+    select.innerHTML='<option value="">Select worker</option>'+eligible.map(w=>`<option value="${escapeHtml(w.name)}" ${w.name===selected?"selected":""}>${escapeHtml(w.name)}</option>`).join("");
 }
 function recordPaid(record){return (record.payments||[]).reduce((sum,p)=>sum+(Number(p.amount)||0),0);}
 function recordBalance(record){return Math.max(0,(Number(record.payable)||0)-recordPaid(record));}
@@ -1015,10 +1044,12 @@ function addPayable(){
     const worker=document.getElementById("payWorker").value;
     const period=document.getElementById("payPeriod").value.trim();
     const payable=Number(document.getElementById("payableAmount").value);
+    const projectId=document.getElementById("payProject").value;
+    if(!projectId){alert("Select the project this wage record belongs to.");return;}
     if(!worker){alert("Select a worker first.");return;}
     if(!period){alert("Enter a work period or description.");return;}
     if(!Number.isFinite(payable)||payable<=0){alert("Enter a valid payable amount.");return;}
-    const record={id:(Date.now()+Math.random()).toString(36),worker,period,payable,payments:[],createdAt:new Date().toISOString()};
+    const record={id:(Date.now()+Math.random()).toString(36),worker,projectId,projectName:projectNameFor(projectId),period,payable,payments:[],createdAt:new Date().toISOString()};
     wageRecords.push(record);save();
     document.getElementById("payPeriod").value="";document.getElementById("payableAmount").value="";
     displayPayments();
@@ -1027,10 +1058,10 @@ function addPayable(){
 function displayPayments(){
     workerPaymentOptions(document.getElementById("payWorker")?.value||"");
     const table=document.getElementById("wageRecordsTable");
-    if(!wageRecords.length)table.innerHTML='<tr class="empty-row"><td colspan="7">No wage records added yet</td></tr>';
+    if(!wageRecords.length)table.innerHTML='<tr class="empty-row"><td colspan="8">No wage records added yet</td></tr>';
     else table.innerHTML=wageRecords.map(r=>{
         const paid=recordPaid(r),balance=recordBalance(r),status=recordStatus(r);
-        return `<tr><td>${escapeHtml(r.worker)}</td><td>${escapeHtml(r.period)}</td><td>${money(r.payable)}</td><td>${money(paid)}</td><td>${money(balance)}</td><td>${badge(status)}</td><td><button class="action view" onclick="openPaymentPanel('${r.id}')" ${balance<=0?'disabled style="opacity:.45;cursor:not-allowed"':''}>Pay</button><button class="action edit" onclick="viewPaymentHistory('${r.id}')">History</button><button class="action delete" onclick="deleteWageRecord('${r.id}')">Delete</button></td></tr>`;
+        return `<tr><td>${escapeHtml(r.worker)}</td><td>${escapeHtml(r.projectName||projectNameFor(r.projectId))}</td><td>${escapeHtml(r.period)}</td><td>${money(r.payable)}</td><td>${money(paid)}</td><td>${money(balance)}</td><td>${badge(status)}</td><td><button class="action view" onclick="openPaymentPanel('${r.id}')" ${balance<=0?'disabled style="opacity:.45;cursor:not-allowed"':''}>Pay</button><button class="action edit" onclick="viewPaymentHistory('${r.id}')">History</button><button class="action delete" onclick="deleteWageRecord('${r.id}')">Delete</button></td></tr>`;
     }).join("");
     const allPayable=wageRecords.reduce((s,r)=>s+(Number(r.payable)||0),0);
     const allPaid=wageRecords.reduce((s,r)=>s+recordPaid(r),0);
@@ -1081,63 +1112,71 @@ function deleteWageRecord(id){
 }
 
 // ==========================================
-// REPORTS
+// PROJECT REPORTS
 // ==========================================
-function generateReport(){
-    const text =
-`BUILDWISE AI REPORT
-Company: ${currentCompany.company}
-Owner: ${currentCompany.owner}
-Generated: ${new Date().toLocaleString()}
-
-Projects: ${projects.length}
-Workers: ${workers.length}
-Materials: ${materials.length}
-Wage Records: ${wageRecords.length}
-Outstanding Worker Pay: ${money(wageRecords.reduce((s,r)=>s+recordBalance(r),0))}
-
---- PROJECTS ---
-${projects.map(p => `${p.name} (${p.location}) - ${p.status} - ${p.progress}%`).join("\n") || "None"}
-
---- WORKERS ---
-${workers.map(w => `${w.name} - ${w.role} - ${w.status}`).join("\n") || "None"}
-
---- MATERIALS ---
-${materials.map(m => `${m.name} - ${m.quantity} ${m.unit} - ${m.status}`).join("\n") || "None"}
-
---- TASKS ---
-${tasks.map(t => `${t.name} - ${t.worker || "Unassigned"} - ${t.status} - Due: ${t.deadline || "Not set"}`).join("\n") || "None"}
-
---- WORKER PAYMENTS ---
-${wageRecords.map(r => `${r.worker} - ${r.period} - Payable: ${money(r.payable)} - Paid: ${money(recordPaid(r))} - Balance: ${money(recordBalance(r))}\n${(r.payments||[]).map(p => `  ${p.date}: ${money(p.amount)} via ${p.method}`).join("\n")}`).join("\n") || "None"}
-`;
-    const blob = new Blob([text], { type: "text/plain" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = currentCompany.company.replace(/\s+/g,"_") + "_Report.txt";
-    a.click();
+function reportRows(title, headers, rows, emptyText="No records for this project."){
+    const head=`<thead><tr>${headers.map(h=>`<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>`;
+    const body=rows.length?`<tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${escapeHtml(cell??"—")}</td>`).join("")}</tr>`).join("")}</tbody>`:`<tbody><tr><td colspan="${headers.length}" class="empty">${escapeHtml(emptyText)}</td></tr></tbody>`;
+    return `<section class="report-section"><h2>${escapeHtml(title)}</h2><table>${head}${body}</table></section>`;
 }
+async function generateReport(){
+    const projectId=document.getElementById("reportProject").value;
+    const project=projects.find(p=>(p.id||p.name)===projectId);
+    if(!project){alert("Select a project before generating the report.");return;}
+    const projectWorkers=workers.filter(w=>(w.projectIds||[]).includes(projectId));
+    const projectMaterials=materials.filter(m=>m.projectId===projectId);
+    const projectTasks=tasks.filter(t=>t.projectId===projectId);
+    const projectProblems=problems.filter(p=>p.projectId===projectId&&p.status!=="Resolved");
+    const projectWages=wageRecords.filter(r=>r.projectId===projectId);
+    const totalPayable=projectWages.reduce((sum,r)=>sum+(Number(r.payable)||0),0);
+    const totalPaid=projectWages.reduce((sum,r)=>sum+recordPaid(r),0);
+    const totalBalance=projectWages.reduce((sum,r)=>sum+recordBalance(r),0);
+    const openTasks=projectTasks.filter(t=>t.status!=="Completed");
+    const generated=new Date();
+    const reportId="BW-"+generated.getTime().toString(36).toUpperCase();
+    const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(project.name)} - BuildWise Project Report</title><style>
+      *{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#202b38;font:14px/1.5 Arial,Helvetica,sans-serif}.sheet{max-width:1050px;margin:32px auto;background:#fff;padding:48px 54px;box-shadow:0 4px 24px #17203312}.topline{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #243b53;padding-bottom:22px}.brand{font-size:19px;font-weight:700;letter-spacing:.4px;color:#18334d}.brand small{display:block;margin-top:4px;font-size:10px;letter-spacing:1.8px;color:#718096;text-transform:uppercase}.meta{text-align:right;color:#667386;font-size:12px}.title{margin:30px 0 6px;font-size:27px;letter-spacing:-.5px}.subtitle{color:#64748b;margin:0}.project-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}.meta-card{border:1px solid #dce3eb;padding:13px 15px}.meta-card span{display:block;color:#718096;font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}.meta-card strong{font-size:14px;font-weight:600}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0 28px}.metric{padding:14px;border:1px solid #dce3eb}.metric span{display:block;color:#718096;font-size:10px;text-transform:uppercase;letter-spacing:.7px}.metric strong{display:block;font-size:22px;margin-top:5px}.report-section{margin:26px 0;break-inside:avoid}.report-section h2{font-size:15px;border-bottom:1px solid #dce3eb;padding-bottom:9px;margin:0 0 10px;color:#243b53}.report-section table{width:100%;border-collapse:collapse;font-size:11px}.report-section th{text-align:left;background:#f1f4f7;color:#465568;font-size:9px;text-transform:uppercase;letter-spacing:.6px}.report-section th,.report-section td{padding:9px 10px;border-bottom:1px solid #e8edf2;vertical-align:top}.report-section .empty{text-align:center;color:#8793a2;padding:16px}.payment-totals{display:flex;gap:24px;flex-wrap:wrap;margin:12px 0;padding:13px;background:#f7f9fb}.payment-totals strong{color:#243b53}.footer{border-top:1px solid #dce3eb;margin-top:36px;padding-top:13px;display:flex;justify-content:space-between;color:#8793a2;font-size:10px}.print-actions{max-width:1050px;margin:16px auto;text-align:right}.print-actions button{border:0;background:#243b53;color:white;padding:10px 16px;cursor:pointer}@media(max-width:700px){.sheet{margin:0;padding:24px 18px}.project-meta,.summary{grid-template-columns:repeat(2,1fr)}.topline{display:block}.meta{text-align:left;margin-top:10px}}@media print{body{background:#fff}.sheet{max-width:none;margin:0;padding:12mm;box-shadow:none}.print-actions{display:none}.report-section{break-inside:avoid} @page{size:A4;margin:10mm}}
+      </style></head><body><div class="print-actions"><button onclick="window.print()">Print / Save as PDF</button></div><main class="sheet"><div class="topline"><div class="brand">BUILDWISE AI<small>Construction management</small></div><div class="meta">PROJECT REPORT<br>Generated ${escapeHtml(generated.toLocaleString())}</div></div><h1 class="title">${escapeHtml(project.name)}</h1><p class="subtitle">Consolidated project status and operations report</p><div class="project-meta"><div class="meta-card"><span>Location</span><strong>${escapeHtml(project.location||"Not specified")}</strong></div><div class="meta-card"><span>Project status</span><strong>${escapeHtml(project.status||"—")}</strong></div><div class="meta-card"><span>Progress</span><strong>${Number(project.progress)||0}%</strong></div></div><div class="summary"><div class="metric"><span>Workers</span><strong>${projectWorkers.length}</strong></div><div class="metric"><span>Materials</span><strong>${projectMaterials.length}</strong></div><div class="metric"><span>Open tasks</span><strong>${openTasks.length}</strong></div><div class="metric"><span>Open problems</span><strong>${projectProblems.length}</strong></div></div>
+      ${reportRows("1. Workers",["Worker","Role","Phone","Status"],projectWorkers.map(w=>[w.name,w.role,w.phone,w.status]))}
+      ${reportRows("2. Stock of Materials",["Material","Quantity","Unit","Stock status"],projectMaterials.map(m=>[m.name,m.quantity,m.unit,m.status]))}
+      ${reportRows("3. Open Tasks",["Task","Assigned worker","Deadline","Priority","Status"],openTasks.map(t=>[t.name,t.worker||"Unassigned",t.deadline||"Not set",t.priority,t.status]))}
+      ${reportRows("4. Open Problems",["Problem","Category","Location","Priority","Status"],projectProblems.map(p=>[p.title,p.type,p.location,p.priority,p.status]))}
+      ${reportRows("5. Worker Payments",["Worker","Work period","Payable","Paid","Balance","Status"],projectWages.map(r=>[r.worker,r.period,money(r.payable),money(recordPaid(r)),money(recordBalance(r)),recordStatus(r)]))}
+      <div class="payment-totals"><span>Total payable: <strong>${money(totalPayable)}</strong></span><span>Total paid: <strong>${money(totalPaid)}</strong></span><span>Outstanding: <strong>${money(totalBalance)}</strong></span></div><div class="footer"><span>Report ID: ${reportId}</span><span>${escapeHtml(currentCompany.company||"BuildWise")} · Generated by BuildWise AI</span></div></main><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));<\/script></body></html>`;
+    const preview=document.getElementById("reportPreview");
+    preview.innerHTML=`<div class="report-preview-ready"><strong>${escapeHtml(project.name)} report is being generated</strong><span>${projectWorkers.length} workers · ${projectMaterials.length} materials · ${openTasks.length} open tasks · ${projectProblems.length} open problems</span><small>Your consolidated report will download as a JPG image.</small></div>`;
 
-async function downloadImageReport(){
-    const report = document.getElementById("reportCard");
-    report.style.display = "block";
-    document.getElementById("rCompany").innerText = currentCompany.company;
-    document.getElementById("rOwner").innerText = currentCompany.owner;
-    document.getElementById("rDate").innerText = new Date().toLocaleString();
-    document.getElementById("rProjects").innerText = projects.length;
-    document.getElementById("rWorkers").innerText = workers.length;
-    document.getElementById("rMaterials").innerText = materials.length;
-    document.getElementById("rTasks").innerText = tasks.length;
-    document.getElementById("rPayments").innerText = `Payable: ${money(wageRecords.reduce((s,r)=>s+(Number(r.payable)||0),0))} | Paid: ${money(wageRecords.reduce((s,r)=>s+recordPaid(r),0))} | Outstanding: ${money(wageRecords.reduce((s,r)=>s+recordBalance(r),0))}`;
-    document.getElementById("reportID").innerText = "BW-" + Date.now();
-    try {
-        const canvas = await html2canvas(report, { scale: 2 });
-        const link = document.createElement("a");
-        link.download = currentCompany.company.replace(/\s+/g,"_") + "_Report.png";
-        link.href = canvas.toDataURL();
-        link.click();
-    } finally {
-        report.style.display = "none";
+    // Render the same report layout into an isolated iframe, then export it as JPG.
+    const oldFrame=document.getElementById("bwReportRenderFrame");
+    if(oldFrame) oldFrame.remove();
+    const frame=document.createElement("iframe");
+    frame.id="bwReportRenderFrame";
+    frame.setAttribute("aria-hidden","true");
+    frame.style.cssText="position:fixed;left:-12000px;top:0;width:1120px;height:900px;border:0;background:#fff;";
+    document.body.appendChild(frame);
+    const done=()=>new Promise(resolve=>frame.contentWindow.requestAnimationFrame(()=>frame.contentWindow.requestAnimationFrame(resolve)));
+    try{
+      frame.srcdoc=html.replace(/<div class="print-actions">[\s\S]*?<\/div>/,"<div style='display:none'></div>").replace(/<script>[\s\S]*?<\/script>/g,"");
+      await new Promise((resolve,reject)=>{
+        frame.onload=resolve;
+        frame.onerror=()=>reject(new Error("Could not prepare the report image."));
+      });
+      await done();
+      const sheet=frame.contentDocument.querySelector(".sheet");
+      if(!sheet) throw new Error("Report layout was not found.");
+      const canvas=await html2canvas(sheet,{scale:1.6,backgroundColor:"#ffffff",useCORS:true,logging:false,windowWidth:1120});
+      const jpg=canvas.toDataURL("image/jpeg",0.94);
+      const link=document.createElement("a");
+      const safeName=(project.name||"Project").replace(/[^a-z0-9_-]+/gi,"_").replace(/^_+|_+$/g,"")||"Project";
+      link.download=`${safeName}_BuildWise_Report.jpg`;
+      link.href=jpg;
+      document.body.appendChild(link);link.click();link.remove();
+      preview.innerHTML=`<div class="report-preview-ready"><strong>${escapeHtml(project.name)} JPG report downloaded</strong><span>${projectWorkers.length} workers · ${projectMaterials.length} materials · ${openTasks.length} open tasks · ${projectProblems.length} open problems</span><small>Saved as ${escapeHtml(link.download)}</small></div>`;
+    }catch(error){
+      console.error("JPG report generation failed:",error);
+      alert("Could not generate the JPG report. Please try again.");
+    }finally{
+      frame.remove();
     }
 }
 
@@ -1217,7 +1256,7 @@ async function initialiseBuildWise(){
         console.error("Cloud workspace could not be loaded:",e);
         alert("BuildWise signed you in, but cloud data could not be loaded. Please refresh when your connection is stable. Do not make important changes until sync is restored.");
     }
-    show("dashboard");displayProjects();displayWorkers();displayMaterials();taskWorkerOptions();displayTasks();displayPayments();displayProblems();projectOptions("storageProject");projectOptions("problemProject");
+    show("dashboard");displayProjects();refreshProjectSelectors();displayWorkers();displayMaterials();taskWorkerOptions();displayTasks();displayPayments();displayProblems();
 }
 initialiseBuildWise();
 
