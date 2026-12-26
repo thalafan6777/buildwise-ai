@@ -312,9 +312,9 @@ body[data-theme="light"]{background:#f1f4f7}body[data-theme="light"] .sidebar{ba
             <select id="storageProject"><option value="">Select project *</option></select>
             <input id="storageFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt">
             <button class="btn" onclick="uploadStorageFiles()">Upload to Cloud</button>
-            <button class="btn cancel" onclick="refreshStorageFiles()">Refresh Files</button>
+            <button class="btn cancel" onclick="refreshStorageFiles()">Fetch Files</button>
         </div>
-        <p id="storageStatus" role="status" style="margin:8px 0 14px">Waiting for secure cloud storage…</p>
+        <p id="storageStatus" role="status" style="margin:8px 0 14px">Connecting to secure cloud storage…</p>
         <table><thead><tr><th>File</th><th>Project</th><th>Size</th><th>Uploaded</th><th>Action</th></tr></thead><tbody id="storageFilesTable"><tr class="empty-row"><td colspan="5">Connect to secure cloud storage to view files.</td></tr></tbody></table>
     </div>
 
